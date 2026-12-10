@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "bliss_fabric",
+  "version": "0.2.0",
+  "name": "Bliss Fabric Native",
+  "description": "Independent experimental native server-side recreation of BlissGems",
+  "environment": "server",
+  "entrypoints": {
+    "main": [
+      "dev.blissfabric.BlissNative"
+    ]
+  },
+  "mixins": [
+    "bliss_fabric.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
