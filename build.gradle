@@ -17,3 +17,6 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 25
     options.encoding = 'UTF-8'
 }
+
+// Gradle JavaExec otherwise closes stdin; CI sends commands to the test server.
+tasks.named('runServer', JavaExec) { standardInput = System.in }

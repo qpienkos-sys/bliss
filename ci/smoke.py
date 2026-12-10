@@ -4,7 +4,7 @@ run=root/"run"
 run.mkdir(exist_ok=True)
 (run/"eula.txt").write_text("eula=true\n")
 (run/"server.properties").write_text("server-port=25575\nserver-ip=127.0.0.1\nview-distance=2\nsimulation-distance=2\nlevel-type=minecraft:flat\nspawn-protection=0\n")
-proc=subprocess.Popen(["gradle","--no-daemon","runServer"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
+proc=subprocess.Popen(["gradle","--no-daemon","--console=plain","runServer"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
 q=queue.Queue()
 def read():
     for line in proc.stdout:

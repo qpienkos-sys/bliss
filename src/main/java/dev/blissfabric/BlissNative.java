@@ -23,6 +23,8 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -298,12 +300,12 @@ public final class BlissNative implements ModInitializer {
             case SPEED:
                 if(slot==0){t=aim(p,20);if(t==null)return false;hit(p,t,3.5f);effect(t,MobEffects.GLOWING,3,0);}
                 else if(slot==1){effect(p,MobEffects.SPEED,45,1);effect(p,MobEffects.HASTE,45,1);field(st,kind,slot,12);}
-                else if(slot==2){effect(p,MobEffects.SPEED,15,2);effect(p,MobEffects.HASTE,15,1);}
+                else if(slot==2){terminal(p);}
                 else return false;
                 break;
             case STRENGTH:
                 if(slot==0){effect(p,MobEffects.STRENGTH,10,1);}
-                else if(slot==1){t=aim(p,15);if(t==null)return false;effect(t,MobEffects.WEAKNESS,20,0);effect(t,MobEffects.WITHER,40,0);effect(t,MobEffects.SLOWNESS,20,1);}
+                else if(slot==1){t=aim(p,15);if(t==null)return false;frailer(t);}
                 else if(slot==2){for(LivingEntity e:nearby(p,32))effect(e,MobEffects.GLOWING,60,0);}
                 else if(slot==3){t=aim(p,20);if(t==null)return false;t.removeAllEffects();if(t instanceof ServerPlayer other)state(other).suppressed=tick+160;}
                 break;
@@ -357,6 +359,12 @@ public final class BlissNative implements ModInitializer {
             }
         }
     }
+    private static void terminal(LivingEntity target){
+        effect(target,MobEffects.SPEED,15,2);effect(target,MobEffects.HASTE,15,1);
+    }
+    private static void frailer(LivingEntity target){
+        effect(target,MobEffects.WEAKNESS,20,0);effect(target,MobEffects.WITHER,40,0);effect(target,MobEffects.SLOWNESS,20,1);
+    }
     private static int selftest(CommandSourceStack source){
         for(Kind k:Kind.values())for(int t=1;t<=2;t++){
             Gem g=new Gem(k,t);
@@ -368,7 +376,20 @@ public final class BlissNative implements ModInitializer {
         }
         if(source.getServer().getCommands().getDispatcher().getRoot().getChild("bliss")==null)
             throw new IllegalStateException("Commands not registered");
-        source.sendSuccess(() -> Component.literal("BLISS_SELFTEST_OK: all 16 gem item roundtrips, model IDs and command registration"),false);
+        // A real server-world entity, not added to the world or persisted.
+        LivingEntity dummy=EntityType.PIG.create(source.getLevel(),EntitySpawnReason.COMMAND);
+        if(dummy==null)throw new IllegalStateException("Cannot create test entity");
+        terminal(dummy);
+        MobEffectInstance speed=dummy.getEffect(MobEffects.SPEED);
+        MobEffectInstance haste=dummy.getEffect(MobEffects.HASTE);
+        if(speed==null||speed.getAmplifier()!=2||speed.getDuration()!=300||
+           haste==null||haste.getAmplifier()!=1||haste.getDuration()!=300)
+            throw new IllegalStateException("Terminal Velocity effect test failed");
+        frailer(dummy);
+        MobEffectInstance wither=dummy.getEffect(MobEffects.WITHER);
+        if(wither==null||wither.getDuration()!=800||!dummy.hasEffect(MobEffects.WEAKNESS)||!dummy.hasEffect(MobEffects.SLOWNESS))
+            throw new IllegalStateException("Frailer effect test failed");
+        source.sendSuccess(() -> Component.literal("BLISS_SELFTEST_OK: 16 item roundtrips, model IDs, commands, Terminal Velocity and Frailer effects"),false);
         LOG.info("BLISS_SELFTEST_OK");
         return 1;
     }
