@@ -23,7 +23,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -377,7 +377,7 @@ public final class BlissNative implements ModInitializer {
         if(source.getServer().getCommands().getDispatcher().getRoot().getChild("bliss")==null)
             throw new IllegalStateException("Commands not registered");
         // A real server-world entity, not added to the world or persisted.
-        LivingEntity dummy=EntityType.PIG.create(source.getLevel(),EntitySpawnReason.COMMAND);
+        LivingEntity dummy=EntityTypes.PIG.create(source.getLevel(),EntitySpawnReason.COMMAND);
         if(dummy==null)throw new IllegalStateException("Cannot create test entity");
         terminal(dummy);
         MobEffectInstance speed=dummy.getEffect(MobEffects.SPEED);
